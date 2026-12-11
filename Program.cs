@@ -1,5 +1,9 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using TuyDefteri.Data;
+using TuyDefteri.Models;
 
 // Aşama 1: Kurucu
 // Ayar dosyalarını (appsettings.json vb.) okur, uygulamayı kurmaya hazırlanır.
@@ -7,15 +11,56 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Aşama 2: Servis kaydı
 // MVC'yi açar: Controller'lar ve View'lar kullanılabilir olur.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(secenek =>
+{
+    // Model Binding'in kendi hata mesajlarını Türkçeleştirir (örn. sayı alanına harf yazılınca).
+    var mesajlar = secenek.ModelBindingMessageProvider;
+    mesajlar.SetValueMustNotBeNullAccessor(_ => "Bu alan boş bırakılamaz.");
+    mesajlar.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"'{deger}' değeri {alan} için geçerli değil.");
+    mesajlar.SetValueMustBeANumberAccessor(alan => $"{alan} bir sayı olmalı.");
+});
 
 // KayitDeposu'nu SQLite ile kaydeder. Bağlantı dizesi appsettings.json'dan okunur.
 builder.Services.AddDbContext<KayitDeposu>(secenek =>
     secenek.UseSqlite(builder.Configuration.GetConnectionString("TuyDefteri")));
 
+// Identity: Kullanıcı ve rol sistemini açar, verileri KayitDeposu'nda tutar.
+builder.Services.AddIdentity<Kullanici, IdentityRole>(secenek =>
+    {
+        // Ödevdeki admin şifresi "sau" olduğu için şifre kuralları gevşetildi.
+        secenek.Password.RequiredLength = 3;
+        secenek.Password.RequireDigit = false;
+        secenek.Password.RequireUppercase = false;
+        secenek.Password.RequireLowercase = false;
+        secenek.Password.RequireNonAlphanumeric = false;
+
+        // Aynı e-postayla iki hesap açılamaz.
+        secenek.User.RequireUniqueEmail = true;
+    })
+    .AddEntityFrameworkStores<KayitDeposu>()
+    .AddDefaultTokenProviders();
+
+// Giriş cookie'sinin ayarları.
+builder.Services.ConfigureApplicationCookie(secenek =>
+{
+    // Giriş yapmamış kişi korumalı sayfaya girerse buraya yönlendirilir.
+    secenek.LoginPath = "/Hesap/Giris";
+    // Giriş yapmış ama yetkisi olmayan kişi buraya yönlendirilir.
+    secenek.AccessDeniedPath = "/Hesap/ErisimYok";
+    secenek.Cookie.Name = "TuyDefteri.Oturum";
+    // JavaScript cookie'yi okuyamaz (XSS ile çalınmasını zorlaştırır).
+    secenek.Cookie.HttpOnly = true;
+});
+
 // Aşama 3: İnşa
 // Uygulama nesnesi oluşur. Bu satırdan sonra servis eklenemez.
 var app = builder.Build();
+
+// Rolleri ve admin hesabını hazırla.
+using (var kapsam = app.Services.CreateScope())
+{
+    await BaslangicVerisi.HazirlaAsync(kapsam.ServiceProvider);
+}
 
 // Aşama 4: Pipeline
 // Gelen her istek aşağıdaki ara katmanlardan (middleware) sırayla geçer.
@@ -32,8 +77,23 @@ if (!app.Environment.IsDevelopment())
 // http ile gelen isteği https'e yönlendirir.
 app.UseHttpsRedirection();
 
+// Kültürü Türkçe'ye sabitler: "150,50" gibi sayılar ve tarihler her bilgisayarda aynı okunur.
+// Model Binding'den önce çalışmalı, bu yüzden UseRouting'den önce (H06).
+// useUserOverride: false → Windows'taki kişisel bölge ayarları (örn. ondalık ayırıcının nokta yapılması) yok sayılır.
+var turkce = new CultureInfo("tr-TR", useUserOverride: false);
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(turkce),
+    SupportedCultures = new[] { turkce },
+    SupportedUICultures = new[] { turkce }
+});
+
 // Adrese bakıp hangi Controller'ın hangi metoduna gideceğini bulur.
 app.UseRouting();
+
+// "Bu kişi kim?" sorusunu cevaplar (cookie'yi okur).
+// Sıra önemli: Kim olduğunu bilmeden izin kontrolü yapılamaz, bu yüzden Authorization'dan önce.
+app.UseAuthentication();
 
 // "Bu kişinin bu sayfaya izni var mı?" kontrolü.
 app.UseAuthorization();

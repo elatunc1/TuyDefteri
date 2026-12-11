@@ -16,6 +16,10 @@ public class Veteriner
     [Display(Name = "Klinik")]
     public int KlinikId { get; set; }
     public Klinik? Klinik { get; set; }
+    
+    // Veterinerin giriş yaptığı kullanıcı hesabı. Admin sonradan bağlayabilir, bu yüzden boş olabilir.
+    public string? KullaniciId { get; set; }
+    public Kullanici? Kullanici { get; set; }
 
     // Çoka-çok: Bir veterinerin birden fazla branşı olabilir.
     public List<Brans> Branslar { get; set; } = new();

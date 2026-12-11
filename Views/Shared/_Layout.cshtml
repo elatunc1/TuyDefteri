@@ -1,9 +1,9 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - TuyDefteri</title>
+    <title>@ViewData["Title"] - TüyDefteri</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -13,19 +13,77 @@
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">TuyDefteri</a>
+                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">🐾 TüyDefteri</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                        aria-expanded="false" aria-label="Menüyü aç/kapat">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
                         </li>
+
+                        @* Admin menüsü sadece Admin rolündekilere görünür. (Asıl koruma controller'daki [Authorize].) *@
+                        @if (User.IsInRole(Roller.Admin))
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Admin Paneli
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index">Özet</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-controller="Klinik" asp-action="Index">Klinikler</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Bakim" asp-action="Index">Bakım Hizmetleri</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Brans" asp-action="Index">Branşlar</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Veteriner" asp-action="Index">Veterinerler</a></li>
+                                    <li><a class="dropdown-item" asp-controller="NobetSaati" asp-action="Index">Nöbet Saatleri</a></li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+
+                    @* Sağ taraf: Giriş yapan kişiye adı, rolü ve çıkış butonu; yapmayana giriş/kayıt linkleri. *@
+                    <ul class="navbar-nav align-items-sm-center">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item me-2">
+                                <span class="navbar-text text-dark">
+                                    @User.Identity.Name
+                                    @if (User.IsInRole(Roller.Admin))
+                                    {
+                                        <span class="badge bg-danger">Admin</span>
+                                    }
+                                    else if (User.IsInRole(Roller.Veteriner))
+                                    {
+                                        <span class="badge bg-success">Veteriner</span>
+                                    }
+                                    else if (User.IsInRole(Roller.Bakici))
+                                    {
+                                        <span class="badge bg-primary">Bakıcı</span>
+                                    }
+                                </span>
+                            </li>
+                            <li class="nav-item">
+                                @* Çıkış bir form: POST ile ve anti-forgery token'la gönderilir. *@
+                                <form asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Çıkış</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-sm btn-primary ms-sm-2" asp-controller="Hesap" asp-action="Kayit">Kayıt Ol</a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>
@@ -33,13 +91,28 @@
     </header>
     <div class="container">
         <main role="main" class="pb-3">
+            @* TempData: Yönlendirmeden sonra bir kez gösterilip silinen mesajlar (H04). *@
+            @if (TempData["Basari"] is string basari)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @basari
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+            @if (TempData["Hata"] is string hata)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @hata
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
             @RenderBody()
         </main>
     </div>
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - TuyDefteri - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2026 - TüyDefteri - <a asp-controller="Home" asp-action="Privacy">Gizlilik</a>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

@@ -1,10 +1,12 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using TuyDefteri.Models;
 
 namespace TuyDefteri.Data;
 
 // Veritabanının koddaki karşılığı (DbContext).
-public class KayitDeposu : DbContext
+// IdentityDbContext'ten miras aldığı için kullanıcı ve rol tabloları (AspNetUsers, AspNetRoles...) da burada.
+public class KayitDeposu : IdentityDbContext<Kullanici>
 {
     // Hangi veritabanı ve bağlantı dizesi kullanılacağı Program.cs'ten gelir.
     public KayitDeposu(DbContextOptions<KayitDeposu> options) : base(options)
@@ -65,5 +67,24 @@ public class KayitDeposu : DbContext
             .HasOne(g => g.Randevu)
             .WithOne(r => r.HekimGozlemi)
             .HasForeignKey<HekimGozlemi>(g => g.RandevuId);
+
+        // Bakıcı hesabı silinirse patilileri de silinir.
+        modelBuilder.Entity<Patili>()
+            .HasOne(p => p.Bakici)
+            .WithMany(k => k.Patililer)
+            .HasForeignKey(p => p.BakiciId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Kullanıcı hesabı silinirse veteriner kaydı kalır, sadece bağlantı boşalır.
+        modelBuilder.Entity<Veteriner>()
+            .HasOne(v => v.Kullanici)
+            .WithMany()
+            .HasForeignKey(v => v.KullaniciId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        // Bir kullanıcı hesabı en fazla bir veterinere bağlanabilir.
+        modelBuilder.Entity<Veteriner>()
+            .HasIndex(v => v.KullaniciId)
+            .IsUnique();
     }
 }

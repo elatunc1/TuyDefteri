@@ -31,6 +31,11 @@ public class Patili
     // İsteğe bağlı fotoğrafın wwwroot içindeki yolu.
     public string? FotografYolu { get; set; }
 
+    
+    // Patilinin sahibi (giriş yapan bakıcı). Formdan değil, sunucuda doldurulur.
+    public string BakiciId { get; set; } = string.Empty;
+    public Kullanici? Bakici { get; set; }
+
     // Bire-çok: Patilinin aşı kayıtları ve randevuları.
     public List<AsiKarnesi> AsiKayitlari { get; set; } = new();
     public List<Randevu> Randevular { get; set; } = new();
