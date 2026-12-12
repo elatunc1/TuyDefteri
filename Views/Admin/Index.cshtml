@@ -1,0 +1,51 @@
+@{
+    ViewData["Title"] = "Admin Paneli";
+
+    // Kart başlığı, sayı ve tıklanınca gidilecek controller.
+    var kartlar = new (string Baslik, object Sayi, string Controller)[]
+    {
+        ("Klinik", ViewBag.KlinikSayisi, "Klinik"),
+        ("Bakım hizmeti", ViewBag.BakimSayisi, "Bakim"),
+        ("Branş", ViewBag.BransSayisi, "Brans"),
+        ("Veteriner", ViewBag.VeterinerSayisi, "Veteriner")
+    };
+}
+
+<h2 class="mb-4">Admin Paneli</h2>
+
+<div class="row g-3 mb-4">
+    @foreach (var kart in kartlar)
+    {
+        <div class="col-6 col-md-3">
+            <a asp-controller="@kart.Controller" asp-action="Index" class="text-decoration-none">
+                <div class="card text-center h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="display-6">@kart.Sayi</div>
+                        <div class="text-muted">@kart.Baslik</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Kayıtlı patili</h5>
+                <p class="display-6 mb-0">@ViewBag.PatiliSayisi</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100 border-warning">
+            <div class="card-body">
+                <h5 class="card-title">Onay bekleyen randevu</h5>
+                <p class="display-6 mb-0">@ViewBag.BekleyenRandevu</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a asp-controller="NobetSaati" asp-action="Index" class="btn btn-outline-primary mt-4">Nöbet saatlerini yönet</a>
