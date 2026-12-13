@@ -1,0 +1,95 @@
+@model VeterinerViewModel
+@{
+    var yeniMi = Model.Id == 0;
+    ViewData["Title"] = yeniMi ? "Yeni Veteriner" : "Veteriner Düzenle";
+    var branslar = (List<Brans>)ViewBag.Branslar;
+    var bakimlar = (List<Bakim>)ViewBag.Bakimlar;
+}
+
+<h2 class="mb-4">@ViewData["Title"]</h2>
+
+<div class="row">
+    <div class="col-lg-8">
+        <form asp-action="@(yeniMi ? "Ekle" : "Duzenle")" asp-route-id="@(yeniMi ? null : Model.Id.ToString())" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="row">
+                <div class="col-md mb-3">
+                    <label asp-for="AdSoyad" class="form-label"></label>
+                    <input asp-for="AdSoyad" class="form-control" />
+                    <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+                </div>
+                <div class="col-md mb-3">
+                    <label asp-for="KlinikId" class="form-label"></label>
+                    <select asp-for="KlinikId" asp-items="ViewBag.Klinikler" class="form-select">
+                        <option value="">Klinik seçin</option>
+                    </select>
+                    <span asp-validation-for="KlinikId" class="text-danger small"></span>
+                </div>
+            </div>
+
+            @* Çoka-çok: Her kutunun name'i aynı, işaretlenenlerin value'ları liste olarak gönderilir. *@
+            <div class="mb-3">
+                <label class="form-label d-block">Branşlar</label>
+                @if (branslar.Count == 0)
+                {
+                    <span class="text-muted small">Önce branş ekleyin.</span>
+                }
+                @foreach (var brans in branslar)
+                {
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="SeciliBransIdleri" value="@brans.Id"
+                               id="brans-@brans.Id" checked="@Model.SeciliBransIdleri.Contains(brans.Id)" />
+                        <label class="form-check-label" for="brans-@brans.Id">@brans.Ad</label>
+                    </div>
+                }
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label d-block">Verebildiği bakımlar</label>
+                <div class="form-text mb-1">Sadece veterinerin kliniğine ait bakımlar kaydedilir.</div>
+                @foreach (var bakim in bakimlar)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="SeciliBakimIdleri" value="@bakim.Id"
+                               id="bakim-@bakim.Id" checked="@Model.SeciliBakimIdleri.Contains(bakim.Id)" />
+                        <label class="form-check-label" for="bakim-@bakim.Id">
+                            @bakim.Ad <span class="text-muted small">(@bakim.Klinik?.Ad)</span>
+                        </label>
+                    </div>
+                }
+            </div>
+
+            <fieldset class="border rounded p-3 mb-3">
+                <legend class="fs-6 w-auto px-2">Giriş hesabı</legend>
+                @if (Model.BagliHesap != null)
+                {
+                    <p class="mb-0">Bağlı hesap: <strong>@Model.BagliHesap</strong></p>
+                }
+                else
+                {
+                    <p class="form-text">İsteğe bağlı. Doldurulursa veteriner bu bilgilerle giriş yapıp randevularını yönetebilir.</p>
+                    <div class="row">
+                        <div class="col-md mb-2">
+                            <label asp-for="HesapEposta" class="form-label"></label>
+                            <input asp-for="HesapEposta" class="form-control" />
+                            <span asp-validation-for="HesapEposta" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md mb-2">
+                            <label asp-for="HesapSifre" class="form-label"></label>
+                            <input asp-for="HesapSifre" class="form-control" />
+                            <span asp-validation-for="HesapSifre" class="text-danger small"></span>
+                        </div>
+                    </div>
+                }
+            </fieldset>
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-link">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
