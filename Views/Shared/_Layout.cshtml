@@ -26,6 +26,13 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
                         </li>
+                                                @if (User.IsInRole(Roller.Bakici))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Patili" asp-action="Index">Patililerim</a>
+                            </li>
+                        }
+
 
                         @* Admin menüsü sadece Admin rolündekilere görünür. (Asıl koruma controller'daki [Authorize].) *@
                         @if (User.IsInRole(Roller.Admin))

@@ -1,0 +1,46 @@
+@model List<Patili>
+@{
+    ViewData["Title"] = "Patililerim";
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Patililerim</h2>
+    <a asp-action="Ekle" class="btn btn-primary">+ Yeni Patili</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Henüz patili eklemedin. İlk dostunu ekleyerek başla!</p>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var patili in Model)
+        {
+            // Yaşı yıl olarak hesapla, doğum günü bu yıl henüz gelmediyse bir eksilt.
+            var yas = bugun.Year - patili.DogumTarihi.Year;
+            if (patili.DogumTarihi > bugun.AddYears(-yas)) { yas--; }
+
+            <div class="col-sm-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title mb-1">🐾 @patili.Ad</h5>
+                        <p class="text-muted mb-2">@patili.Tur @(patili.Irk != null ? $"· {patili.Irk}" : "")</p>
+                        <ul class="list-unstyled small mb-0">
+                            <li>Doğum: @patili.DogumTarihi.ToString("d MMMM yyyy") (@(yas < 1 ? "1 yaşından küçük" : $"{yas} yaşında"))</li>
+                            <li>Kilo: @patili.Kilo.ToString("0.##") kg</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer bg-transparent text-end">
+                        <a asp-action="Duzenle" asp-route-id="@patili.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                        <form asp-action="Sil" asp-route-id="@patili.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Bu patili ve tüm kayıtları silinsin mi?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

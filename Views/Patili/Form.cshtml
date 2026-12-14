@@ -1,0 +1,55 @@
+@model PatiliViewModel
+@{
+    var yeniMi = Model.Id == 0;
+    ViewData["Title"] = yeniMi ? "Yeni Patili" : "Patili Düzenle";
+}
+
+<h2 class="mb-4">@ViewData["Title"]</h2>
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        <form asp-action="@(yeniMi ? "Ekle" : "Duzenle")" asp-route-id="@(yeniMi ? null : Model.Id.ToString())" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Ad" class="form-label"></label>
+                <input asp-for="Ad" class="form-control" placeholder="Örn. Pamuk" />
+                <span asp-validation-for="Ad" class="text-danger small"></span>
+            </div>
+
+            <div class="row">
+                <div class="col mb-3">
+                    <label asp-for="Tur" class="form-label"></label>
+                    <input asp-for="Tur" class="form-control" placeholder="Örn. Kedi" />
+                    <span asp-validation-for="Tur" class="text-danger small"></span>
+                </div>
+                <div class="col mb-3">
+                    <label asp-for="Irk" class="form-label"></label>
+                    <input asp-for="Irk" class="form-control" placeholder="Örn. Tekir" />
+                    <span asp-validation-for="Irk" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col mb-3">
+                    <label asp-for="DogumTarihi" class="form-label"></label>
+                    @* max: Takvimde ileri tarih seçilemesin. Asıl kontrol sunucudaki [GecmisTarih]. *@
+                    <input asp-for="DogumTarihi" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+                    <span asp-validation-for="DogumTarihi" class="text-danger small"></span>
+                </div>
+                <div class="col mb-3">
+                    <label asp-for="Kilo" class="form-label"></label>
+                    <input asp-for="Kilo" type="text" class="form-control" placeholder="Örn. 4,5" />
+                    <span asp-validation-for="Kilo" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-link">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
