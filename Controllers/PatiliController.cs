@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TuyDefteri.Data;
 using TuyDefteri.Models;
+using TuyDefteri.Services;
 using TuyDefteri.ViewModels;
 
 namespace TuyDefteri.Controllers;
@@ -14,11 +15,13 @@ public class PatiliController : Controller
 {
     private readonly KayitDeposu _depo;
     private readonly UserManager<Kullanici> _kullaniciYoneticisi;
+    private readonly FotografServisi _fotografServisi;
 
-    public PatiliController(KayitDeposu depo, UserManager<Kullanici> kullaniciYoneticisi)
+    public PatiliController(KayitDeposu depo, UserManager<Kullanici> kullaniciYoneticisi, FotografServisi fotografServisi)
     {
         _depo = depo;
         _kullaniciYoneticisi = kullaniciYoneticisi;
+        _fotografServisi = fotografServisi;
     }
 
     // Giriş yapan kişinin Id'si cookie'den okunur, formdan değil.
@@ -38,6 +41,22 @@ public class PatiliController : Controller
         return View(patililer);
     }
 
+    // GET /Patili/Detay/5 → Patilinin bilgileri ve aşı karnesi.
+    public async Task<IActionResult> Detay(int id)
+    {
+        var patili = await BenimPatililerim
+            .AsNoTracking()
+            .Include(p => p.AsiKayitlari)
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (patili == null)
+        {
+            return NotFound();
+        }
+
+        return View(patili);
+    }
+
     // GET /Patili/Ekle
     public IActionResult Ekle()
     {
@@ -49,6 +68,8 @@ public class PatiliController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Ekle(PatiliViewModel model)
     {
+        FotografiKontrolEt(model);
+
         if (!ModelState.IsValid)
         {
             return View("Form", model);
@@ -64,6 +85,11 @@ public class PatiliController : Controller
             // Sahibi her zaman giriş yapan kişi. Formdan gelse bile dikkate alınmaz.
             BakiciId = BakiciId
         };
+
+        if (model.Fotograf != null)
+        {
+            patili.FotografYolu = await _fotografServisi.KaydetAsync(model.Fotograf);
+        }
 
         _depo.Patililer.Add(patili);
         await _depo.SaveChangesAsync();
@@ -89,7 +115,8 @@ public class PatiliController : Controller
             Tur = patili.Tur,
             Irk = patili.Irk,
             DogumTarihi = patili.DogumTarihi,
-            Kilo = patili.Kilo
+            Kilo = patili.Kilo,
+            MevcutFotograf = patili.FotografYolu
         });
     }
 
@@ -98,15 +125,18 @@ public class PatiliController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Duzenle(int id, PatiliViewModel model)
     {
-        if (!ModelState.IsValid)
-        {
-            return View("Form", model);
-        }
-
         var patili = await BenimPatililerim.FirstOrDefaultAsync(p => p.Id == id);
         if (patili == null)
         {
             return NotFound();
+        }
+
+        FotografiKontrolEt(model);
+
+        if (!ModelState.IsValid)
+        {
+            model.MevcutFotograf = patili.FotografYolu;
+            return View("Form", model);
         }
 
         patili.Ad = model.Ad;
@@ -114,10 +144,18 @@ public class PatiliController : Controller
         patili.Irk = model.Irk;
         patili.DogumTarihi = model.DogumTarihi!.Value;
         patili.Kilo = model.Kilo!.Value;
+
+        // Yeni fotoğraf seçildiyse eskisini silip yenisini kaydet.
+        if (model.Fotograf != null)
+        {
+            _fotografServisi.Sil(patili.FotografYolu);
+            patili.FotografYolu = await _fotografServisi.KaydetAsync(model.Fotograf);
+        }
+
         await _depo.SaveChangesAsync();
 
         TempData["Basari"] = $"{patili.Ad} güncellendi.";
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Detay), new { id = patili.Id });
     }
 
     // POST /Patili/Sil/5 → Aşı kayıtları ve randevuları da silinir (Cascade).
@@ -133,8 +171,24 @@ public class PatiliController : Controller
 
         _depo.Patililer.Remove(patili);
         await _depo.SaveChangesAsync();
+        _fotografServisi.Sil(patili.FotografYolu);
 
         TempData["Basari"] = $"{patili.Ad} silindi.";
         return RedirectToAction(nameof(Index));
+    }
+
+    // Fotoğraf seçildiyse uzantı ve boyutunu kontrol eder.
+    private void FotografiKontrolEt(PatiliViewModel model)
+    {
+        if (model.Fotograf == null)
+        {
+            return;
+        }
+
+        var hata = _fotografServisi.Kontrol(model.Fotograf);
+        if (hata != null)
+        {
+            ModelState.AddModelError(nameof(model.Fotograf), hata);
+        }
     }
 }

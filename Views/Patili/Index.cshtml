@@ -24,6 +24,10 @@ else
 
             <div class="col-sm-6 col-lg-4">
                 <div class="card h-100 shadow-sm">
+                    @if (patili.FotografYolu != null)
+                    {
+                        <img src="@patili.FotografYolu" alt="@patili.Ad" class="card-img-top" style="height: 180px; object-fit: cover;" />
+                    }
                     <div class="card-body">
                         <h5 class="card-title mb-1">🐾 @patili.Ad</h5>
                         <p class="text-muted mb-2">@patili.Tur @(patili.Irk != null ? $"· {patili.Irk}" : "")</p>
@@ -33,6 +37,7 @@ else
                         </ul>
                     </div>
                     <div class="card-footer bg-transparent text-end">
+                        <a asp-action="Detay" asp-route-id="@patili.Id" class="btn btn-sm btn-primary">Aşı karnesi</a>
                         <a asp-action="Duzenle" asp-route-id="@patili.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
                         <form asp-action="Sil" asp-route-id="@patili.Id" method="post" class="d-inline"
                               onsubmit="return confirm('Bu patili ve tüm kayıtları silinsin mi?');">

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using TuyDefteri.Data;
 using TuyDefteri.Models;
+using TuyDefteri.Services;
 
 // Aşama 1: Kurucu
 // Ayar dosyalarını (appsettings.json vb.) okur, uygulamayı kurmaya hazırlanır.
@@ -51,6 +52,9 @@ builder.Services.ConfigureApplicationCookie(secenek =>
     // JavaScript cookie'yi okuyamaz (XSS ile çalınmasını zorlaştırır).
     secenek.Cookie.HttpOnly = true;
 });
+// Kendi servisimiz. Scoped: Her HTTP isteği için bir tane oluşturulur (H02).
+builder.Services.AddScoped<FotografServisi>();
+
 
 // Aşama 3: İnşa
 // Uygulama nesnesi oluşur. Bu satırdan sonra servis eklenemez.

@@ -31,4 +31,11 @@ public class PatiliViewModel
     [Range(0.05, 150, ErrorMessage = "{0} {1} ile {2} kg arasında olmalı.")]
     [Display(Name = "Kilo (kg)")]
     public double? Kilo { get; set; }
+    
+    // İsteğe bağlı fotoğraf. IFormFile: Formdan yüklenen dosya (enctype="multipart/form-data" ile gelir).
+    [Display(Name = "Fotoğraf")]
+    public IFormFile? Fotograf { get; set; }
+
+    // Sadece ekranda göstermek için: Kayıtlı fotoğrafın yolu (formdan okunmaz).
+    public string? MevcutFotograf { get; set; }
 }

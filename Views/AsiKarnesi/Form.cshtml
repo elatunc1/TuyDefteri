@@ -1,0 +1,44 @@
+@model AsiKarnesiViewModel
+@{
+    var yeniMi = Model.Id == 0;
+    ViewData["Title"] = yeniMi ? "Aşı Ekle" : "Aşı Kaydını Düzenle";
+}
+
+<h2 class="mb-1">@ViewData["Title"]</h2>
+<p class="text-muted mb-4">🐾 @Model.PatiliAdi</p>
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        <form asp-action="@(yeniMi ? "Ekle" : "Duzenle")" asp-route-id="@(yeniMi ? null : Model.Id.ToString())" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <input asp-for="PatiliId" type="hidden" />
+
+            <div class="mb-3">
+                <label asp-for="AsiAdi" class="form-label"></label>
+                <input asp-for="AsiAdi" class="form-control" placeholder="Örn. Kuduz" />
+                <span asp-validation-for="AsiAdi" class="text-danger small"></span>
+            </div>
+
+            <div class="row">
+                <div class="col mb-3">
+                    <label asp-for="YapildigiTarih" class="form-label"></label>
+                    <input asp-for="YapildigiTarih" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+                    <span asp-validation-for="YapildigiTarih" class="text-danger small"></span>
+                </div>
+                <div class="col mb-3">
+                    <label asp-for="SonrakiDozTarihi" class="form-label"></label>
+                    <input asp-for="SonrakiDozTarihi" type="date" class="form-control" />
+                    <div class="form-text">Tek dozluk aşılarda boş bırakın.</div>
+                    <span asp-validation-for="SonrakiDozTarihi" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-controller="Patili" asp-action="Detay" asp-route-id="@Model.PatiliId" class="btn btn-link">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
