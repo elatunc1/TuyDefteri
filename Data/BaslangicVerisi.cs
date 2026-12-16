@@ -41,5 +41,7 @@ public static class BaslangicVerisi
             await kullaniciYoneticisi.CreateAsync(admin, "sau");
             await kullaniciYoneticisi.AddToRoleAsync(admin, Roller.Admin);
         }
+         // Veritabanı boşsa örnek veri ekle.
+        await OrnekVeri.EkleAsync(depo, kullaniciYoneticisi);
     }
 }
