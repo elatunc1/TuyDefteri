@@ -26,16 +26,17 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
                         </li>
-                                                @if (User.IsInRole(Roller.Bakici))
+                                                             @if (User.IsInRole(Roller.Bakici))
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Patili" asp-action="Index">Patililerim</a>
-                                                            <li class="nav-item">
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Randevu" asp-action="Index">Randevularım</a>
                             </li>
-                            </li>
                         }
-                                                @* Veteriner ve Admin randevu taleplerini yönetir. Rozet bir View Component. *@
+
+                        @* Veteriner ve Admin randevu taleplerini yönetir. Rozet bir View Component. *@
                         @if (User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner))
                         {
                             <li class="nav-item">
@@ -44,9 +45,7 @@
                                 </a>
                             </li>
                         }
-
-
-                    
+         
                         @* Admin menüsü sadece Admin rolündekilere görünür. (Asıl koruma controller'daki [Authorize].) *@
                         @if (User.IsInRole(Roller.Admin))
                         {
