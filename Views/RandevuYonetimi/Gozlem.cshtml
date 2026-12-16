@@ -1,0 +1,25 @@
+@model GozlemViewModel
+@{
+    ViewData["Title"] = "Muayene Notu";
+}
+
+<h2 class="mb-1">Muayene Notu</h2>
+<p class="text-muted mb-4">@Model.Baslik</p>
+
+<div class="row">
+    <div class="col-lg-8">
+        <form asp-action="Gozlem" asp-route-id="@Model.RandevuId" method="post">
+            <div class="mb-3">
+                <label asp-for="Notlar" class="form-label"></label>
+                <textarea asp-for="Notlar" class="form-control" rows="6" placeholder="Bulgular, tedavi, öneriler..."></textarea>
+                <span asp-validation-for="Notlar" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-link">Geri</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

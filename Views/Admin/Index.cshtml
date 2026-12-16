@@ -42,7 +42,8 @@
         <div class="card h-100 border-warning">
             <div class="card-body">
                 <h5 class="card-title">Onay bekleyen randevu</h5>
-                <p class="display-6 mb-0">@ViewBag.BekleyenRandevu</p>
+                                <p class="display-6 mb-2">@ViewBag.BekleyenRandevu</p>
+                <a asp-controller="RandevuYonetimi" asp-action="Index" asp-route-durum="Bekliyor" class="btn btn-sm btn-warning">Randevuları incele</a>
             </div>
         </div>
     </div>
