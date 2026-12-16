@@ -1,0 +1,77 @@
+@model RandevuViewModel
+@{
+    var yeniMi = Model.Id == 0;
+    ViewData["Title"] = yeniMi ? "Randevu Al" : "Randevuyu Değiştir";
+}
+
+<h2 class="mb-4">@ViewData["Title"]</h2>
+
+@if (((SelectList)ViewBag.Patililer).Count() == 0)
+{
+    <div class="alert alert-info">
+        Randevu almak için önce bir patili eklemelisin. <a asp-controller="Patili" asp-action="Ekle">Patili ekle</a>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        @* data-*: JavaScript'in hangi adreslerden veri çekeceğini HTML'de tutuyoruz. *@
+        <form asp-action="@(yeniMi ? "Al" : "Duzenle")" asp-route-id="@(yeniMi ? null : Model.Id.ToString())" method="post"
+              id="randevu-formu"
+              data-veteriner-adresi="@Url.Action("Veterinerler")"
+              data-saat-adresi="@Url.Action("BosSaatler")"
+              data-randevu-id="@Model.Id"
+              data-secili-saat="@Model.Saat?.ToString("HH:mm")">
+            @* Servisten gelen hata (çakışma, nöbet dışı...) burada görünür. *@
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="PatiliId" class="form-label"></label>
+                <select asp-for="PatiliId" asp-items="ViewBag.Patililer" class="form-select">
+                    <option value="">Patili seçin</option>
+                </select>
+                <span asp-validation-for="PatiliId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="BakimId" class="form-label"></label>
+                <select asp-for="BakimId" asp-items="ViewBag.Bakimlar" class="form-select">
+                    <option value="">Bakım seçin</option>
+                </select>
+                <span asp-validation-for="BakimId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="VeterinerId" class="form-label"></label>
+                <select asp-for="VeterinerId" asp-items="ViewBag.Veterinerler" class="form-select">
+                    <option value="">Önce bakım seçin</option>
+                </select>
+                <span asp-validation-for="VeterinerId" class="text-danger small"></span>
+            </div>
+
+            <div class="row">
+                <div class="col mb-3">
+                    <label asp-for="Tarih" class="form-label"></label>
+                    <input asp-for="Tarih" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+                    <span asp-validation-for="Tarih" class="text-danger small"></span>
+                </div>
+                <div class="col mb-3">
+                    <label asp-for="Saat" class="form-label"></label>
+                    <select asp-for="Saat" class="form-select">
+                        <option value="">Önce tarih seçin</option>
+                    </select>
+                    <span asp-validation-for="Saat" class="text-danger small"></span>
+                </div>
+            </div>
+            <div id="saat-bilgisi" class="form-text mb-3"></div>
+
+            <button type="submit" class="btn btn-primary">@(yeniMi ? "Randevu talep et" : "Kaydet")</button>
+            <a asp-action="Index" class="btn btn-link">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/randevu-form.js" asp-append-version="true"></script>
+}
