@@ -1,0 +1,13 @@
+@model RandevuDurumu
+@* Randevu durumunu renkli rozet olarak gösteren partial view (H03). Birçok sayfada kullanılır. *@
+@{
+    var (yazi, renk) = Model switch
+    {
+        RandevuDurumu.Bekliyor => ("Bekliyor", "bg-warning text-dark"),
+        RandevuDurumu.Onaylandi => ("Onaylandı", "bg-success"),
+        RandevuDurumu.Reddedildi => ("Reddedildi", "bg-danger"),
+        RandevuDurumu.Tamamlandi => ("Tamamlandı", "bg-secondary"),
+        _ => (Model.ToString(), "bg-light text-dark")
+    };
+}
+<span class="badge @renk">@yazi</span>
