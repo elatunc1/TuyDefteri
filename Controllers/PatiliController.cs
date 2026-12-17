@@ -47,6 +47,8 @@ public class PatiliController : Controller
         var patili = await BenimPatililerim
             .AsNoTracking()
             .Include(p => p.AsiKayitlari)
+            .Include(p => p.Randevular).ThenInclude(r => r.Bakim)
+            .Include(p => p.Randevular).ThenInclude(r => r.HekimGozlemi)
             .FirstOrDefaultAsync(p => p.Id == id);
 
         if (patili == null)

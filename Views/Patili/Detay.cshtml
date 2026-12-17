@@ -86,5 +86,30 @@
                 </tbody>
             </table>
         }
+        
+        @* Muayene geçmişi: Tamamlanan randevular ve veterinerin yazdığı notlar. *@
+        <h4 class="mt-4 mb-3">Muayene Geçmişi</h4>
+        @{
+            var tamamlananlar = Model.Randevular
+                .Where(r => r.Durum == RandevuDurumu.Tamamlandi)
+                .OrderByDescending(r => r.Baslangic)
+                .ToList();
+        }
+        @if (tamamlananlar.Count == 0)
+        {
+            <p class="text-muted">Henüz tamamlanmış randevu yok.</p>
+        }
+        else
+        {
+            <ul class="list-group">
+                @foreach (var randevu in tamamlananlar)
+                {
+                    <li class="list-group-item">
+                        <div class="fw-semibold">@randevu.Baslangic.ToString("dd.MM.yyyy") · @randevu.Bakim?.Ad</div>
+                        <div class="small text-muted">@(randevu.HekimGozlemi?.Notlar ?? "Not yazılmamış.")</div>
+                    </li>
+                }
+            </ul>
+        }
     </div>
 </div>
