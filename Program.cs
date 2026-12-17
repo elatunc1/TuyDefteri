@@ -77,7 +77,7 @@ builder.Services.ConfigureApplicationCookie(secenek =>
 // Kendi servisimiz. Scoped: Her HTTP isteği için bir tane oluşturulur (H02).
 builder.Services.AddScoped<FotografServisi>();
 builder.Services.AddScoped<RandevuServisi>();
-
+builder.Services.AddScoped<KarneServisi>();
 // Aşama 3: İnşa
 // Uygulama nesnesi oluşur. Bu satırdan sonra servis eklenemez.
 var app = builder.Build();
