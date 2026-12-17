@@ -51,6 +51,28 @@ builder.Services.ConfigureApplicationCookie(secenek =>
     secenek.Cookie.Name = "TuyDefteri.Oturum";
     // JavaScript cookie'yi okuyamaz (XSS ile çalınmasını zorlaştırır).
     secenek.Cookie.HttpOnly = true;
+    
+    // API isteklerinde giriş sayfasına yönlendirme (302) yerine doğru durum kodu dönülür: 401 / 403.
+    secenek.Events.OnRedirectToLogin = baglam =>
+    {
+        if (baglam.Request.Path.StartsWithSegments("/api"))
+        {
+            baglam.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+        baglam.Response.Redirect(baglam.RedirectUri);
+        return Task.CompletedTask;
+    };
+    secenek.Events.OnRedirectToAccessDenied = baglam =>
+    {
+        if (baglam.Request.Path.StartsWithSegments("/api"))
+        {
+            baglam.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        }
+        baglam.Response.Redirect(baglam.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 // Kendi servisimiz. Scoped: Her HTTP isteği için bir tane oluşturulur (H02).
 builder.Services.AddScoped<FotografServisi>();
