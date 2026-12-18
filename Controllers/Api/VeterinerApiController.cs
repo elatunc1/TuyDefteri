@@ -73,7 +73,7 @@ public class VeterinerApiController : ControllerBase
         return Ok(veteriner);
     }
 
-    // GET /api/uygun-saatler?bakimId=1&tarih=2026-12-21 → O gün bu bakımı verebilen veterinerler ve boş saatleri.
+       // GET /api/uygun-saatler?bakimId=1&tarih=2026-12-21 → O gün bu bakımı verebilen veterinerler ve boş saatleri.
     [HttpGet("uygun-saatler")]
     public async Task<ActionResult<List<UygunVeterinerDto>>> UygunSaatler(int bakimId, DateOnly tarih)
     {
@@ -86,16 +86,8 @@ public class VeterinerApiController : ControllerBase
             return BadRequest(new { hata = "Geçmiş bir tarih için uygun saat aranamaz." });
         }
 
-        var sonuc = new List<UygunVeterinerDto>();
-        foreach (var veteriner in await _randevuServisi.BakimiVerenVeterinerlerAsync(bakimId))
-        {
-            var saatler = await _randevuServisi.BosSaatlerAsync(veteriner.Id, bakimId, tarih);
-            if (saatler.Count > 0)
-            {
-                sonuc.Add(new UygunVeterinerDto(veteriner.Id, veteriner.AdSoyad, saatler.Select(s => s.ToString("HH:mm")).ToList()));
-            }
-        }
-
+        // Hesap RandevuServisi'nde: MCP aracı da aynı metodu kullanır.
+        var sonuc = await _randevuServisi.UygunVeterinerlerAsync(bakimId, tarih);
         return Ok(sonuc);
     }
 }

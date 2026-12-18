@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TuyDefteri.Data;
+using TuyDefteri.Dtos;
 using TuyDefteri.Models;
 
 namespace TuyDefteri.Services;
@@ -71,6 +72,21 @@ public class RandevuServisi
         }
 
         return saatler;
+    }
+
+    // O gün bu bakımı verebilen ve en az bir boş saati olan veterinerler. REST API ve MCP aracı kullanır.
+    public async Task<List<UygunVeterinerDto>> UygunVeterinerlerAsync(int bakimId, DateOnly tarih)
+    {
+        var sonuc = new List<UygunVeterinerDto>();
+        foreach (var veteriner in await BakimiVerenVeterinerlerAsync(bakimId))
+        {
+            var saatler = await BosSaatlerAsync(veteriner.Id, bakimId, tarih);
+            if (saatler.Count > 0)
+            {
+                sonuc.Add(new UygunVeterinerDto(veteriner.Id, veteriner.AdSoyad, saatler.Select(s => s.ToString("HH:mm")).ToList()));
+            }
+        }
+        return sonuc;
     }
 
     // Kontrollerden geçerse "Bekliyor" durumunda randevu oluşturur. Geçemezse nedenini döner.
