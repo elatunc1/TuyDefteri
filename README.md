@@ -211,6 +211,8 @@ GET /api/veterinerler?brans=cerrahi
 ]
 ```
 
+![API tarayıcıda](docs/ekranlar/12-api-veterinerler.png)
+
 ### Örnek: Randevu oluşturma
 ```http
 POST /api/randevular
@@ -291,6 +293,10 @@ Geçmiş aşılar:
 ![MCP Inspector araç listesi](docs/ekranlar/09-mcp-araclar.png)
 ![MCP Inspector karne_oku çağrısı](docs/ekranlar/10-mcp-karne-oku.png)
 ![MCP Inspector randevu_planla çağrısı](docs/ekranlar/11-mcp-randevu-planla.png)
+
+Başka bir bakıcının anahtarıyla aynı patili sorulduğunda veri dönmez:
+
+![Başka bakıcının patilisi](docs/ekranlar/13-mcp-baskasinin-patilisi.png)
 
 ## 8. Proje Yapısı
 
