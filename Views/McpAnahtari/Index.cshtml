@@ -1,0 +1,37 @@
+@{
+    ViewData["Title"] = "MCP Anahtarım";
+    var yeniAnahtar = ViewData["YeniAnahtar"] as string;
+    var anahtarVar = (bool)ViewData["AnahtarVar"]!;
+    var mcpAdresi = $"{Context.Request.Scheme}://{Context.Request.Host}/mcp";
+}
+
+<h2>MCP Anahtarım</h2>
+<p class="text-muted">
+    Bu anahtarla bir yapay zekâ asistanı (Claude Desktop, VS Code, MCP Inspector) patililerinin aşı karnesini okuyabilir,
+    boş saatleri listeleyebilir ve senin adına randevu talebi oluşturabilir. Asistan sadece senin verilerini görür.
+</p>
+
+@if (yeniAnahtar != null)
+{
+    <div class="alert alert-success">
+        <strong>Yeni anahtarın:</strong>
+        <code class="d-block fs-6 my-2 user-select-all">@yeniAnahtar</code>
+        Bu anahtar bir daha gösterilmez, şimdi kopyala. Eski anahtarın artık çalışmaz.
+    </div>
+}
+else if (anahtarVar)
+{
+    <div class="alert alert-info">Bir anahtarın var. Kaybettiysen yenisini üretebilirsin.</div>
+}
+
+<form asp-action="Uret" method="post" class="mb-4"
+      onsubmit="return @(anahtarVar ? "confirm('Eski anahtar geçersiz olacak. Devam edilsin mi?')" : "true");">
+    <button type="submit" class="btn btn-primary">@(anahtarVar ? "Yeni anahtar üret" : "Anahtar üret")</button>
+</form>
+
+<h5>Bağlantı bilgileri</h5>
+<ul>
+    <li>Adres: <code>@mcpAdresi</code> (Streamable HTTP)</li>
+    <li>Başlık: <code>Authorization: Bearer &lt;anahtar&gt;</code></li>
+    <li>Araçlar: <code>bos_nobetler</code>, <code>karne_oku</code>, <code>randevu_planla</code></li>
+</ul>

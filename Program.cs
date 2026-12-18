@@ -1,8 +1,11 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using TuyDefteri.Data;
+using TuyDefteri.Mcp;
 using TuyDefteri.Models;
 using TuyDefteri.Services;
 
@@ -51,7 +54,7 @@ builder.Services.ConfigureApplicationCookie(secenek =>
     secenek.Cookie.Name = "TuyDefteri.Oturum";
     // JavaScript cookie'yi okuyamaz (XSS ile çalınmasını zorlaştırır).
     secenek.Cookie.HttpOnly = true;
-    
+
     // API isteklerinde giriş sayfasına yönlendirme (302) yerine doğru durum kodu dönülür: 401 / 403.
     secenek.Events.OnRedirectToLogin = baglam =>
     {
@@ -74,10 +77,24 @@ builder.Services.ConfigureApplicationCookie(secenek =>
         return Task.CompletedTask;
     };
 });
+
 // Kendi servisimiz. Scoped: Her HTTP isteği için bir tane oluşturulur (H02).
 builder.Services.AddScoped<FotografServisi>();
 builder.Services.AddScoped<RandevuServisi>();
 builder.Services.AddScoped<KarneServisi>();
+builder.Services.AddScoped<McpAnahtarServisi>();
+
+// MCP istemcileri cookie değil "Bearer <anahtar>" başlığıyla gelir; bunun için ikinci bir kimlik doğrulama şeması.
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpAnahtarDogrulayici>(McpAnahtarDogrulayici.Sema, null);
+
+// MCP sunucusu: TuyDefteriAraclari sınıfındaki araçlar /mcp adresinden sunulur.
+// Stateless: Her istek kendi HTTP isteği içinde işlenir, böylece araçlar o isteğin kullanıcısını görür.
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMcpServer()
+    .WithHttpTransport(secenek => secenek.Stateless = true)
+    .WithTools<TuyDefteriAraclari>();
+
 // Aşama 3: İnşa
 // Uygulama nesnesi oluşur. Bu satırdan sonra servis eklenemez.
 var app = builder.Build();
@@ -133,6 +150,13 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+// MCP ucu: Sadece geçerli MCP anahtarı olan bakıcılar girebilir. Anahtarsız 401, başka rol 403.
+app.MapMcp("/mcp").RequireAuthorization(new AuthorizeAttribute
+{
+    AuthenticationSchemes = McpAnahtarDogrulayici.Sema,
+    Roles = Roller.Bakici
+});
 
 // Uygulamayı başlatır ve istekleri dinlemeye başlar.
 app.Run();
